@@ -85,4 +85,11 @@ define i32 @ordered() {
 | LLD | [`pp-dispatch-table.s`](../lld/test/ELF/pp-dispatch-table.s) | Read-only флаг, ошибки при переопределении старта, неверном размере секции, смещённом `.void`, дубле дескриптора, writable секции и не-абсолютном теге. |
 | Предыдущие оптимизации | [`llvm/test/Transforms/PPDispatch/`](../llvm/test/Transforms/PPDispatch/), [`pp-guarded-dispatch.c`](../clang/test/CodeGen/pp-guarded-dispatch.c), [`pp-forward-tags.c`](../clang/test/CodeGen/pp-forward-tags.c) | Guard и fallback, профиль, `AnalysisManager`, стоимость и remarks, forwarding и интеграция в pipelines. |
 
+IR проверяется попарно: при включённом пункте 5 — прямой вызов, при
+выключенном — загрузка цели из таблицы и косвенный вызов. В обоих запусках
+forwarding включён, guard выключен. Runtime-тест проверяет одни и те же
+результаты с direct dispatch, без него и со всеми тремя ППП-оптимизациями
+выключенными. Флаги проходят через LLVM и не отменяют контракт LLD:
+таблица остаётся read-only и в baseline.
+
 Целевой набор после пункта 5: **12/12 PASS**. Проверялось преобразование IR, работа fallback и выполнение примеров. Замеров ускорения не проводилось.

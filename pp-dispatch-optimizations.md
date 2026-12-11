@@ -42,43 +42,9 @@ Clang помечает подходящие вызовы `!pp.call.candidate` (�
 
 Плотная матрица LLD остаётся для остальных вызовов; удаление lookup в конкретном месте не означает удаление всей таблицы из ELF.
 
-## IR из регрессии
+## Примеры и воспроизведение
 
-Источник — `@ordered` в [`direct-dispatch.ll`](../llvm/test/Transforms/PPDispatch/direct-dispatch.ll). Для честного сравнения forwarding включён в обоих запусках, speculative guard выключен. Меняется только `-pp-direct-dispatch`.
-
-```sh
-for enabled in false true; do
-  opt -passes=pp-dispatch -verify-each -pp-guarded-dispatch=false \
-      -pp-direct-dispatch="$enabled" -S llvm/test/Transforms/PPDispatch/direct-dispatch.ll \
-    | awk '/^define i32 @ordered\(/,/^}/'
-done
-```
-
-С выключенным пунктом 5, фрагмент после подстановки записанных тегов:
-
-```llvm
-  %row.i = mul i64 %wide.a.i, %count.i
-  %index.i = add i64 %row.i, %wide.b.i
-  %slot.i = getelementptr inbounds ptr, ptr @__start_pp_table_Pick, i64 %index.i
-  %target.i = load ptr, ptr %slot.i, align 8, !pp.dispatch.table !1
-  %result.i = call i32 %target.i(ptr %a, ptr %b)
-  ret i32 %result.i
-```
-
-С включённым пунктом 5:
-
-```llvm
-define i32 @ordered() {
-  %a = alloca i32, align 4
-  %b = alloca i32, align 4
-  store i32 ptrtoint (ptr @__pp_tagval_Choice_A to i32), ptr %a, align 4
-  store i32 ptrtoint (ptr @__pp_tagval_Choice_B to i32), ptr %b, align 4
-  %result.i = call i32 @handler_ab(ptr %a, ptr %b)
-  ret i32 %result.i
-}
-```
-
-В исходном IR подсказка называет `handler_hint`, но регистрация для `(A, B)` задаёт `handler_ab`. Из вызывающей функции исчезли вычисление индекса, загрузка адреса и косвенный вызов. Сами записи тегов не удаляются этим преобразованием.
+[Примеры на C с IR до и после](pp-dispatch-examples.md) показывают раскрытие диспетчера, guard, подстановку тега и безусловный прямой вызов. Там же команды для Clang, `opt` и LLD с попарным переключением оптимизаций. Случай, где подсказка намеренно указывает не на тот обработчик, отдельно покрывает `@ordered` в [`direct-dispatch.ll`](../llvm/test/Transforms/PPDispatch/direct-dispatch.ll).
 
 ## Тесты
 

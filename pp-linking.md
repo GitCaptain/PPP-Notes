@@ -79,6 +79,8 @@ B="$PWD/build/bin" bash NOTES/examples/pp-shared-abi.sh /path/to/old/bin/clang
 
 Старый frontend для этих опытов собран из состояния `ffc3adadb652` с переиспользованием общих LLVM-библиотек. Исторический и транзитивный `DT_NEEDED`, счётчик и оба направления регистрации сохранены отдельно в `/home/alexander/work/PROJECT_BUILD/llvm-project/pp-dso-experiment-20261203/` (`run.py`, `extra.py`, `sections.py`, `old/bin/clang` и логи).
 
+Отдельно: [тесты, которые проходят до переноса и падают после](pp-dso-regressions.md), включая сравнение двух LLD на одном и том же `.o`.
+
 ## Если исправить PIC/PIE, что это вернёт?
 
 Две независимые проблемы реализации:

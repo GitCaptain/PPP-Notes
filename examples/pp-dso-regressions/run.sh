@@ -3,14 +3,14 @@ set -euo pipefail
 
 mode=${1:-compare}
 case "$mode" in
-    baseline|current|compare) ;;
-    *) printf 'Usage: %s [baseline|current|compare]\n' "$0" >&2; exit 2 ;;
+    baseline|current|compare|pic) ;;
+    *) printf 'Usage: %s [baseline|current|compare|pic]\n' "$0" >&2; exit 2 ;;
 esac
 
 src=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 cc=$(command -v "${CC:-cc}")
 reader=$(command -v "${READELF:-readelf}")
-if [[ $mode != current ]]; then
+if [[ $mode == baseline || $mode == compare ]]; then
     old=$(realpath "${OLD_CLANG:?set OLD_CLANG to a pre-LLD PPC clang}")
     stock=$(command -v "${STOCK_LLD:-ld.lld}")
     # LLD selects its driver from argv[0]; do not resolve the ld.lld symlink.
@@ -67,7 +67,7 @@ errors=('pp_table_EmptyEval: position-independent output is not supported'
         "${tag_error}__pp_struct_Head__int"
         "${tag_error}__pp_struct_Shape__int")
 
-if [[ $mode != current ]]; then
+if [[ $mode == baseline || $mode == compare ]]; then
     check_dso stock-metadata 7 '' "$stock" table-metadata.o
     for i in "${!cases[@]}"; do
         name=${cases[i]}
@@ -86,17 +86,33 @@ if [[ $mode != baseline ]]; then
     "$reader" -SW non-pie-metadata > non-pie-sections.txt
     grep -F 'pp_table_Probe' non-pie-sections.txt
     check_run non-pie-metadata 7 ./non-pie-metadata
-    check_dso patched-metadata 7 'pp_table_Probe: position-independent output is not supported' \
-        "$patched" table-metadata.o
+    metadata_error='pp_table_Probe: position-independent output is not supported'
+    if [[ $mode == pic ]]; then metadata_error=''; fi
+    check_dso patched-metadata 7 "$metadata_error" "$patched" table-metadata.o
     for i in "${!cases[@]}"; do
         name=${cases[i]}
         "$new" -O0 -fPIC -c "$src/$name.c" -o "new-$name.o"
-        check_dso "new-$name" "${values[i]}" "${errors[i]}" "$new" --ld-path="$patched" \
+        diagnostic=${errors[i]}
+        if [[ $mode == pic ]]; then diagnostic=''; fi
+        check_dso "new-$name" "${values[i]}" "$diagnostic" "$new" --ld-path="$patched" \
             "new-$name.o"
     done
 fi
 
-if [[ $mode == current && $regressions != 0 ]]; then
+if [[ $mode == pic ]]; then
+    # The minimal assembly client does not dispatch. Check that the linker
+    # synthesized the PIC table, and use the C probe to exercise a real cell.
+    "$reader" -SW patched-metadata.so > pic-sections.txt
+    grep -E 'pp_table_Probe[[:space:]]+NOBITS' pic-sections.txt
+    "$reader" -dW new-concrete-dispatch.so > pic-dynamic.txt
+    if grep -Fq TEXTREL pic-dynamic.txt; then
+        printf 'FAIL: PPC shared library has text relocations\n' >&2
+        exit 1
+    fi
+    "$new" -O0 -fPIE -c "$src/concrete-dispatch.c" -o pie-probe.o
+    "$new" -pie --ld-path="$patched" client.o pie-probe.o -o pie-client
+    check_run pie-dispatch 42 ./pie-client
+elif [[ $mode == current && $regressions != 0 ]]; then
     printf '%s regression(s) against baseline behavior\n' "$regressions"
     exit 1
 elif [[ $mode == compare ]]; then

@@ -2,6 +2,22 @@
 
 Два разных сравнения: **тот же `.o`, меняется только линкер** и **тот же C-исходник, меняется связка Clang + линкер**. Второе проверяет регрессию при переходе между ABI, а не утверждает, что достаточно заменить один `ld.lld`. Оба сравнения рассчитаны на Linux x86-64 ELF.
 
+## После фикса PIC/PIE
+
+На базе `kpdev/pp-extension-v21.1.8` с `7bbcb3de97c0` на x86-64 ELF прежние четыре отказа больше не являются ожидаемым результатом. Запустите те же исходники как **позитивную проверку**; старый Clang и обычный LLD для неё не нужны:
+
+```bash
+NEW_BIN="$PWD/build/bin" bash NOTES/examples/pp-dso-regressions/run.sh pic
+```
+
+Проверяются значения `7`, `7`, `53`, `42` из `.so`, отсутствие `TEXTREL`, `NOBITS` у синтетической PIC-таблицы и самостоятельный ППП PIE (`42`). Обычный LLD всё ещё не синтезирует таблицу по `pp_desc_*`: успешная линковка одного ассемблерного объекта обычным LLD не означает, что он поддерживает ППП ABI. `clang/test/CodeGen/pp-linked.c` дополнительно проверяет релокации и GNU RELRO, `lld/test/ELF/pp-table-runtime-interposition.s` — подмену уже выбранного обработчика с `-Bsymbolic` и без него. Наш `pp-dispatch-table.s` остаётся проверкой non-PIC ABI: read-only таблица и диагностика нарушений её контракта, а не отказ в `-shared`.
+
+Этот режим проверен в Docker после ребейза на `4287d3913d43`: четыре `.so` и самостоятельный PIE успешно отработали, принудительно non-PIE контроль сохранил обычную `PROGBITS`-таблицу без флага `W`.
+
+## Историческая точка: сразу после переноса, до фикса PIC/PIE
+
+Ниже слово «текущая» относится к **сборке `f413c0e5b447` до ребейза**, а не к новой базе. Режимы `current` и `compare` сохраняют старые ожидания для воспроизведения истории. Для новой базы используйте `pic` выше.
+
 ## Что проверяется
 
 | Тест | Без ППП-правок в LLD | Текущая ветка |
@@ -20,7 +36,8 @@
 Из корня `llvm-project` (если сборки уже есть, пропустите этот блок):
 
 ```bash
-./ppc-build.sh build
+git worktree add --detach ../llvm-ppp-pre-pic f413c0e5b447
+../llvm-ppp-pre-pic/ppc-build.sh ../build-ppp-pre-pic
 # Состояние до перехода Clang с runtime-таблиц на таблицы линкера.
 git worktree add --detach ../llvm-ppp-old ffc3adadb652
 cmake -G Ninja -S ../llvm-ppp-old/llvm -B ../build-ppp-old \
@@ -32,7 +49,7 @@ cmake --build ../build-ppp-old --target clang --parallel 2
 ```bash
 D="$PWD/NOTES/examples/pp-dso-regressions"
 export OLD_CLANG="$PWD/../build-ppp-old/bin/clang"
-export NEW_BIN="$PWD/build/bin"
+export NEW_BIN="$PWD/../build-ppp-pre-pic/bin"
 export STOCK_LLD=/usr/bin/ld.lld-18  # либо путь к другому обычному ld.lld
 
 bash "$D/run.sh" baseline  # 4 теста проходят, код 0
@@ -47,7 +64,7 @@ bash "$D/run.sh" compare   # воспроизводит оба результа�
 ```bash
 D="$PWD/NOTES/examples/pp-dso-regressions"
 STOCK_LLD=/usr/bin/ld.lld-18
-PPC_LLD="$PWD/build/bin/ld.lld"
+PPC_LLD="$PWD/../build-ppp-pre-pic/bin/ld.lld"
 T=$(mktemp -d)
 cc -c "$D/table-metadata.s" -o "$T/metadata.o"
 "$STOCK_LLD" -shared -z defs "$T/metadata.o" -o "$T/libprobe.so"

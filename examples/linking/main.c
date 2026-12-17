@@ -1,8 +1,8 @@
 #include <stdio.h>
 
-int probe(void);
+int run_shape(void);
 
 int main(void) {
-  printf("%d\n", probe());
+  printf("%d\n", run_shape());
   return 0;
 }

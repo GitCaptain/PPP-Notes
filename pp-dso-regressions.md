@@ -89,4 +89,4 @@ B="$PWD/../build-ppp-pre-pic/bin" bash NOTES/examples/pp-shared-abi.sh \
   "$PWD/../build-ppp-old/bin/clang"
 ```
 
-В опубликованном опыте старый frontend был собран из `ffc3adadb652` с переиспользованием общих LLVM-библиотек. Дополнительные исторические проверки прямого и транзитивного `DT_NEEDED`, общего счётчика, обоих направлений регистрации и контроля `record.o` против `librecord.so` не входят в этот скрипт. Их исходники и логи сохранены в `/home/alexander/work/PROJECT_BUILD/llvm-project/pp-dso-experiment-20261203/` (`run.py`, `extra.py`, `sections.py`, `old/bin/clang` и логи).
+Проверки прямого и транзитивного `DT_NEEDED`, общего счётчика, обоих направлений регистрации и контроля `record.o` против `librecord.so` не входят в этот скрипт. Их результаты описаны в [матрице ABI](pp-linking.md#матрица-executable--shared-library).

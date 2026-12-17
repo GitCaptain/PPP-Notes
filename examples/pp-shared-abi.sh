@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Run from llvm-project; B is the bin/ directory of the current PPC build.
+# Historical reproduction from llvm-project: B points to the pre-PIC
+# f413c0e5b447 toolchain, not to the current PPC build.
 old=$(realpath "${1:?pass the pre-LLD PPC clang as the first argument}")
 bin=$(realpath "${B:-$PWD/build/bin}")
 new=$bin/clang

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="382" viewBox="0 0 760 382" font-family="DejaVu Sans, sans-serif" font-size="14" fill="#172b40" role="img" aria-labelledby="title desc">
+  <title id="title">У Pick появилась четвёртая специализация на обеих осях</title>
+  <desc id="desc">При росте таблицы с трёх до четырёх столбцов обработчик first, second перемещается с индекса 5 на 6, а second, first — с 7 на 9. Теги старых типов неизменны.</desc>
+  <rect x="1" y="1" width="758" height="380" rx="14" fill="#f7fafc" stroke="#c5d3e2"/>
+  <text x="24" y="32" font-size="19" font-weight="bold">Pick: старые теги, новые индексы</text>
+  <text x="24" y="58">Строка — тег a, столбец — тег b. Внутри ячейки указан её индекс.</text>
+  <g text-anchor="middle">
+    <text x="182" y="94" font-weight="bold" font-size="16">До · 3 × 3</text>
+    <text x="579" y="94" font-weight="bold" font-size="16">После · 4 × 4</text>
+    <text x="118" y="124">void</text><text x="182" y="124">first</text><text x="246" y="124">second</text>
+    <text x="483" y="124">void</text><text x="547" y="124">first</text><text x="611" y="124">second</text><text x="675" y="124">third</text>
+  </g>
+  <g text-anchor="end">
+    <text x="75" y="158">void</text><text x="75" y="198">first</text><text x="75" y="238">second</text>
+    <text x="440" y="158">void</text><text x="440" y="198">first</text><text x="440" y="238">second</text><text x="440" y="278">third</text>
+  </g>
+  <path d="M643 133h64v160H451v-40h192z" fill="#e3eaf3"/>
+  <path d="M214 173h64v40h-64zM579 173h64v40h-64z" fill="#bcd8ff"/>
+  <path d="M150 213h64v40h-64zM515 213h64v40h-64z" fill="#a9ebdc"/>
+  <g stroke="#8a9eb5" fill="none">
+    <path d="M86 133h192v120H86zM150 133v120M214 133v120M86 173h192M86 213h192"/>
+    <path d="M451 133h256v160H451zM515 133v160M579 133v160M643 133v160M451 173h256M451 213h256M451 253h256"/>
+  </g>
+  <g text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="17">
+    <text y="159"><tspan x="118">0</tspan><tspan x="182">1</tspan><tspan x="246">2</tspan></text>
+    <text y="199"><tspan x="118">3</tspan><tspan x="182">4</tspan><tspan x="246" font-weight="bold">5</tspan></text>
+    <text y="239"><tspan x="118">6</tspan><tspan x="182" font-weight="bold">7</tspan><tspan x="246">8</tspan></text>
+    <text y="159"><tspan x="483">0</tspan><tspan x="547">1</tspan><tspan x="611">2</tspan><tspan x="675">3</tspan></text>
+    <text y="199"><tspan x="483">4</tspan><tspan x="547">5</tspan><tspan x="611" font-weight="bold">6</tspan><tspan x="675">7</tspan></text>
+    <text y="239"><tspan x="483">8</tspan><tspan x="547" font-weight="bold">9</tspan><tspan x="611">10</tspan><tspan x="675">11</tspan></text>
+    <text y="279"><tspan x="483">12</tspan><tspan x="547">13</tspan><tspan x="611">14</tspan><tspan x="675">15</tspan></text>
+  </g>
+  <path d="M300 193h67m-10 -7 10 7 -10 7" fill="none" stroke="#657d98" stroke-width="2"/>
+  <rect x="24" y="316" width="345" height="45" rx="8" fill="#bcd8ff"/>
+  <rect x="391" y="316" width="345" height="45" rx="8" fill="#a9ebdc"/>
+  <g text-anchor="middle" font-size="16" font-weight="bold">
+    <text x="196" y="345">(first, second) : 5 → 6</text>
+    <text x="564" y="345">(second, first) : 7 → 9</text>
+  </g>
+</svg>

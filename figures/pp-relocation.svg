@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="368" viewBox="0 0 760 368" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#172b40" role="img" aria-labelledby="title desc">
+  <title id="title">Как загрузчик заполняет pp_table_Eval[1]</title>
+  <desc id="desc">Релокация указывает смещение ячейки 0x4008 и смещение функции 0x1300. При базе 0x70000000 в ячейку по адресу 0x70004008 записывается 0x70001300.</desc>
+  <rect x="1" y="1" width="758" height="366" rx="14" fill="#f7fafc" stroke="#c5d3e2"/>
+  <text x="24" y="32" font-size="19" font-weight="bold">Релокация одной ячейки Eval</text>
+  <text x="735" y="31" text-anchor="end" font-family="DejaVu Sans Mono, monospace">B = 0x70000000</text>
+  <rect x="24" y="51" width="712" height="70" rx="8" fill="#e6edf5"/>
+  <text x="40" y="77" font-size="14">В файле: .rela.dyn</text>
+  <text x="720" y="77" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-size="14">R_X86_64_RELATIVE</text>
+  <g font-family="DejaVu Sans Mono, monospace" font-weight="bold">
+    <text x="40" y="104" fill="#1953a5">r_offset = 0x4008</text>
+    <text x="425" y="104" fill="#006454">r_addend = 0x1300</text>
+  </g>
+  <g fill="none" stroke-width="2">
+    <path d="M180 121v47m-6 -7 6 7 6 -7" stroke="#1953a5"/>
+    <path d="M580 121v47m-6 -7 6 7 6 -7" stroke="#006454"/>
+  </g>
+  <text x="194" y="149" fill="#1953a5">+ B</text>
+  <text x="594" y="149" fill="#006454">+ B</text>
+  <rect x="24" y="176" width="319" height="119" rx="8" fill="#e2eeff" stroke="#77a7e8"/>
+  <rect x="417" y="176" width="319" height="119" rx="8" fill="#d9f4ed" stroke="#66b8a5"/>
+  <g text-anchor="middle">
+    <text x="183" y="201" fill="#1953a5" font-weight="bold">Куда писать: адрес ячейки</text>
+    <text x="577" y="201" fill="#006454" font-weight="bold">Что писать: адрес функции</text>
+    <g font-family="DejaVu Sans Mono, monospace" font-size="19" font-weight="bold">
+      <text x="183" y="234" fill="#1953a5">0x70004008</text>
+      <text x="577" y="234" fill="#006454">0x70001300</text>
+    </g>
+    <text x="183" y="271">pp_table_Eval[1] · 8 байт</text>
+    <text x="577" y="271">Код Eval для Shape.int</text>
+  </g>
+  <path d="M411 229H349m8 -6 -8 6 8 6" fill="none" stroke="#006454" stroke-width="2.5"/>
+  <text x="380" y="336" text-anchor="middle" font-size="16" font-family="DejaVu Sans Mono, monospace">*(uint64_t *)0x70004008 = 0x70001300</text>
+</svg>
